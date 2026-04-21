@@ -10,99 +10,98 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.wfd.dot1.cwfm.dto.DashboardDTO;
 import com.wfd.dot1.cwfm.dto.PlantWorkmenDTO;
 import com.wfd.dot1.cwfm.dto.WorkOrderDTO;
-import com.wfd.dot1.cwfm.enums.UserRole;
 import com.wfd.dot1.cwfm.pojo.MasterUser;
-import com.wfd.dot1.cwfm.service.CommonService;
 import com.wfd.dot1.cwfm.service.DashboardService;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+
 @Controller
 @RequestMapping("/dashboard")
 public class DashboardController {
-	@Autowired
-	CommonService commonService;
-	
-	@Autowired
-	DashboardService service;
-	
+
+    @Autowired
+    private DashboardService service;
 
     @GetMapping("/dashboardPage")
-    public String dashboardPage(HttpServletRequest request,HttpServletResponse response,Model model) {
+    public String dashboardPage(HttpServletRequest request, Model model) {
 
-        
-
-        HttpSession session = request.getSession(false); // Use `false` to avoid creating a new session
+        HttpSession session = request.getSession(false);
         MasterUser user = (MasterUser) (session != null ? session.getAttribute("loginuser") : null);
-        String role = user.getRoleName().toUpperCase();
-        String result=null;
-        if (role.contains(UserRole.CONTRACTORSUPERVISOR.getName())) {
-        	
-        	DashboardDTO dashboard = service.getDashboard(user);
-            model.addAttribute("dashboard", dashboard);
 
-            result = "dashboard/csDashboard";
-        }else  {
-        	DashboardDTO dashboard = service.getDashboard(user);
-            model.addAttribute("dashboard", dashboard);
-        	result = "dashboard/managerDashboard";
-        	
+        if (user == null) {
+            return "redirect:/login";
         }
-        return result;
-        
-        
-        
+
+        // 🔥 Fetch dashboard data
+        DashboardDTO dashboard = service.getDashboard(user);
+
+        // Store in session (optional reuse)
+        session.setAttribute("dashboardData", dashboard);
+        model.addAttribute("dashboard", dashboard);
+
+        // 🔥 ROLE HANDLING (IMPORTANT FIX)
+        String role = user.getRoleName() == null ? "" : user.getRoleName().trim().toUpperCase();
+
+        boolean isContractorSupervisor = role.contains("CONTRACTOR") ;
+        boolean isHR = role.contains("HR");
+        boolean isSecurity = role.contains("SECURITY");
+        boolean isMedical = role.contains("MEDICAL");
+        boolean isSafety = role.contains("SAFETY");
+        boolean isEIC = role.contains("EIC") || role.contains("ENGINEER-IN-CHARGE");
+        boolean isSystemAdmin = role.contains("SYSTEM ADMIN");
+
+        // 🔥 Send flags to JSP
+        model.addAttribute("isHR", isHR);
+        model.addAttribute("isSecurity", isSecurity);
+        model.addAttribute("isMedical", isMedical);
+        model.addAttribute("isSafety", isSafety);
+        model.addAttribute("isEIC", isEIC);
+        model.addAttribute("isSystemAdmin", isSystemAdmin);
+
+        // 🔥 Decide which JSP to load
+        if (isContractorSupervisor) {
+            return "dashboard/csDashboard";
+        } else {
+            return "dashboard/roleDashboard";
+        }
     }
 
-    /* CHART DATA */
     @GetMapping("/getDashboardCharts")
     @ResponseBody
-    public Map<String, Object> getCharts(HttpServletRequest request,HttpServletResponse response) {
+    public Map<String, Object> getCharts(HttpServletRequest request) {
 
-    	  HttpSession session = request.getSession(false); // Use `false` to avoid creating a new session
-          MasterUser user = (MasterUser) (session != null ? session.getAttribute("loginuser") : null);
-
-        DashboardDTO dto = service.getDashboard(user);
+        HttpSession session = request.getSession(false);
+        DashboardDTO dto = session != null ? (DashboardDTO) session.getAttribute("dashboardData") : null;
 
         Map<String, Object> map = new HashMap<>();
 
-        /* 🔵 PLANT CHART (DYNAMIC) */
         List<String> plantLabels = new ArrayList<>();
         List<Integer> plantData = new ArrayList<>();
 
-        for (PlantWorkmenDTO p : dto.getPlantWorkmenList()) {
-            plantLabels.add(p.getPlantName());
-            plantData.add(p.getActiveCount());
+        if (dto != null && dto.getPlantWorkmenList() != null) {
+            for (PlantWorkmenDTO p : dto.getPlantWorkmenList()) {
+                plantLabels.add(p.getPlantName());
+                plantData.add(p.getActiveCount());
+            }
         }
 
         map.put("plantLabels", plantLabels);
         map.put("plantData", plantData);
 
-        /* 🟣 STATUS CHART (example using your KPIs) */
-        map.put("statusLabels", List.of("Active", "LL", "WC", "ESIC"));
-        map.put("statusData", List.of(
-                dto.getActiveWorkmen(),
-                dto.getActiveLL(),
-                dto.getActiveWC(),
-                dto.getActiveESIC()
-        ));
-
         return map;
     }
 
-    /* POPUP */
     @GetMapping("/getWorkmenByWO")
     @ResponseBody
-    public List<WorkOrderDTO> getWorkmenByWO(long woId,String contractorId) {
-
-        List<WorkOrderDTO> list = service.getWorkmenByWO(woId,contractorId);
-
-        return list;
+    public List<WorkOrderDTO> getWorkmenByWO(@RequestParam("woId") long woId,
+                                             @RequestParam("contractorId") String contractorId) {
+        return service.getWorkmenByWO(woId, contractorId);
     }
 }

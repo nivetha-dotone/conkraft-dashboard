@@ -5919,6 +5919,55 @@ $(document).on('click', function(e) {
         closeExpiryPopup();
     }
 });
+
+function openCommonPopup(id) {
+    document.getElementById(id).style.display = "flex";
+}
+
+function closeCommonPopup(id) {
+    document.getElementById(id).style.display = "none";
+}
+
+function openWO(woId, contractorId) {
+    $.ajax({
+        url: '${pageContext.request.contextPath}/dashboard/getWorkmenByWO',
+        type: 'GET',
+        data: {
+            woId: woId,
+            contractorId: contractorId
+        },
+        success: function(response) {
+            let rows = '';
+
+            if (response && response.length > 0) {
+                $.each(response, function(i, item) {
+                    rows += '<tr>'
+                         + '<td>' + (item.gatepassId || '') + '</td>'
+                         + '<td>' + (item.aadharNumber || '') + '</td>'
+                         + '<td>' + (item.fullname || '') + '</td>'
+                         + '</tr>';
+                });
+            } else {
+                rows = '<tr><td colspan="3">No records found</td></tr>';
+            }
+
+            $('#workmenBody').html(rows);
+            openCommonPopup('woModal');
+        },
+        error: function() {
+            $('#workmenBody').html('<tr><td colspan="3">Error loading data</td></tr>');
+            openCommonPopup('woModal');
+        }
+    });
+}
+
+window.onclick = function(event) {
+    $('.modal-overlay').each(function() {
+        if (event.target === this) {
+            this.style.display = 'none';
+        }
+    });
+};
 </script>
 </body>
 

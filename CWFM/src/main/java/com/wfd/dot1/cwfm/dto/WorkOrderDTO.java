@@ -57,4 +57,13 @@ public class WorkOrderDTO {
 	public void setWorkmenCount(int workmenCount) {
 		this.workmenCount = workmenCount;
 	}
+	private String plantName;
+
+	public String getPlantName() {
+	    return plantName;
+	}
+
+	public void setPlantName(String plantName) {
+	    this.plantName = plantName;
+	}
 }

@@ -546,3 +546,135 @@ button:hover {
     from { opacity: 0; transform: scale(0.9); }
     to { opacity: 1; transform: scale(1); }
 }
+
+.page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #12344d;
+    margin-bottom: 18px;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.mini-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid #e6e6e6;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    transition: all 0.25s ease;
+    min-height: 110px;
+}
+
+.mini-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+}
+
+.mini-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2d3e50;
+    margin-bottom: 6px;
+    word-break: break-word;
+}
+
+.mini-subtitle {
+    font-size: 12px;
+    color: #6f7f8f;
+    margin-bottom: 4px;
+    word-break: break-word;
+}
+
+.mini-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #102a43;
+    margin-top: 10px;
+}
+
+.small-value {
+    font-size: 18px;
+}
+
+.mini-date {
+    font-size: 11px;
+    color: #8a94a6;
+    margin-top: 8px;
+}
+
+.empty-state {
+    padding: 18px;
+    background: #fafafa;
+    border: 1px dashed #d8d8d8;
+    border-radius: 10px;
+    color: #777;
+    font-size: 13px;
+    text-align: center;
+}
+
+.teal-card {
+    border-left: 5px solid #0d5c52;
+}
+
+.blue-card {
+    border-left: 5px solid #2980b9;
+}
+
+.orange-card {
+    border-left: 5px solid #f39c12;
+}
+
+.red-card {
+    border-left: 5px solid #e74c3c;
+}
+
+.green-card {
+    border-left: 5px solid #27ae60;
+}
+
+.purple-card {
+    border-left: 5px solid #8e44ad;
+}
+
+.highlight-card {
+    border-left: 5px solid #ff9800;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid #dcdcdc;
+    transition: all 0.25s ease;
+    margin-bottom: 18px;
+}
+
+.card:hover {
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    border-color: #0d5c52;
+}
+
+.ct {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.view-all {
+    float: right;
+    font-size: 12px;
+    color: #0a75c2;
+    cursor: pointer;
+    font-weight: 600;
+}
+.modal-lg {
+    width: 85%;
+    max-width: 1200px;
+}

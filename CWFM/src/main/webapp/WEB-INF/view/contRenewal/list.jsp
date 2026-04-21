@@ -193,7 +193,7 @@
        <%--  <option value="${principalEmployer.unitId}" ${principalEmployer.unitId == selectedPrincipalEmployerId ? 'selected' : ''}>
             ${principalEmployer.name}
         </option> --%>
-        <option value="${c.id}" <c:if test="${Contr.size() == 1}">selected</c:if>>${c.description}</option>
+        <option value="${c.id}" >${c.description}</option>
     </c:forEach>
 </select>
 <input type="hidden" id="deptId" name="deptId">
